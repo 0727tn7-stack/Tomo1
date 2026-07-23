@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>施術記録</title>
+<style>
+  :root{
+    --ink:#1f2b28;
+    --sub:#5b6b66;
+    --line:#d8e2df;
+    --bg:#f4f8f6;
+    --card:#ffffff;
+    --accent:#0f6e56;
+    --accent-soft:#e1f5ee;
+    --danger:#993c1d;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    padding-bottom:60px;
+  }
+  header{
+    padding:20px 16px 14px;
+    border-bottom:1px solid var(--line);
+    background:var(--card);
+  }
+  header h1{
+    margin:0;
+    font-size:18px;
+    font-weight:600;
+    letter-spacing:0.02em;
+  }
+  header p{
+    margin:4px 0 0;
+    font-size:12px;
+    color:var(--sub);
+  }
+  main{
+    max-width:520px;
+    margin:0 auto;
+    padding:16px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:16px;
+  }
+  .card h2{
+    font-size:13px;
+    font-weight:600;
+    color:var(--sub);
+    margin:0 0 12px;
+    letter-spacing:0.03em;
+  }
+  label{
+    display:block;
+    font-size:12px;
+    color:var(--sub);
+    margin:10px 0 4px;
+  }
+  label:first-of-type{margin-top:0;}
+  input, textarea{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:9px 10px;
+    font-size:15px;
+    font-family:inherit;
+    color:var(--ink);
+    background:#fbfdfc;
+  }
+  textarea{
+    resize:vertical;
+    min-height:44px;
+    line-height:1.5;
+  }
+  input:focus, textarea:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 0 2px var(--accent-soft);
+  }
+  .prefill-note{
+    font-size:11px;
+    color:var(--accent);
+    margin-top:6px;
+  }
+  .row{
+    display:flex;
+    gap:8px;
+    margin-top:14px;
+  }
+  button{
+    font-family:inherit;
+    font-size:14px;
+    border-radius:9px;
+    border:1px solid var(--line);
+    padding:10px 14px;
+    background:#fff;
+    color:var(--ink);
+  }
+  button.primary{
+    flex:1;
+    background:var(--accent);
+    color:#fff;
+    border-color:var(--accent);
+    font-weight:600;
+  }
+  button.ghost{
+    background:transparent;
+  }
+  .entry{
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px 12px;
+    margin-top:10px;
+  }
+  .entry-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:6px;
+  }
+  .entry-name{
+    font-weight:600;
+    font-size:14px;
+  }
+  .entry-date{
+    font-size:11px;
+    color:var(--sub);
+  }
+  .entry table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12px;
+  }
+  .entry td{
+    border:1px solid var(--line);
+    padding:5px 6px;
+    text-align:center;
+    vertical-align:top;
+    white-space:pre-wrap;
+  }
+  .entry td.label{
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-weight:600;
+    width:20%;
+  }
+  .prev-val{
+    display:block;
+    font-size:10px;
+    color:var(--sub);
+    margin-top:2px;
+  }
+  .entry-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:6px;
+    margin-top:6px;
+  }
+  .entry-actions button{
+    font-size:11px;
+    padding:4px 8px;
+  }
+  .empty{
+    text-align:center;
+    color:var(--sub);
+    font-size:13px;
+    padding:20px 0;
+  }
+  .filter-input{margin-bottom:10px;}
+  .report-wrapper{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .report-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:11px;
+    table-layout:fixed;
+  }
+  .report-table col.col-name{width:9%;}
+  .report-table col.col-subj{width:18%;}
+  .report-table col.col-eval{width:15%;}
+  .report-table col.col-int{width:22%;}
+  .report-table col.col-after{width:22%;}
+  .report-table col.col-note{width:14%;}
+  .report-table th, .report-table td{
+    border:1px solid var(--line);
+    padding:6px 5px;
+    text-align:center;
+    vertical-align:top;
+    word-break:break-word;
+    white-space:pre-wrap;
+  }
+  .report-table th{
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-weight:600;
+  }
+  .toast{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--ink);
+    color:#fff;
+    padding:8px 16px;
+    border-radius:20px;
+    font-size:13px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.25s;
+  }
+  .toast.show{opacity:1;}
+  datalist{}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>施術記録</h1>
+  <p>名前を入れると前回の記録を自動で読み込みます</p>
+</header>
+
+<main>
+  <div class="card">
+    <h2>新規記録</h2>
+    <div id="edit-banner" style="display:none; background:var(--accent-soft); color:var(--accent); font-size:12px; padding:8px 10px; border-radius:8px; margin-bottom:10px; justify-content:space-between; align-items:center;">
+      <span id="edit-banner-text">編集中</span>
+      <button class="ghost" id="edit-cancel-btn" style="font-size:11px; padding:3px 8px;">編集をやめる</button>
+    </div>
+    <label for="f-name">名前</label>
+    <input id="f-name" list="name-list" placeholder="例：山田（さ）">
+    <datalist id="name-list"></datalist>
+    <div id="prefill-note" class="prefill-note" style="display:none;"></div>
+
+    <label for="f-date">記録日時</label>
+    <div style="display:flex; gap:8px;">
+      <input type="date" id="f-date" style="flex:1;">
+      <input type="time" id="f-time" style="flex:1;">
+    </div>
+
+    <label for="f-subj">主訴</label>
+    <textarea id="f-subj" placeholder="例：右膝痛"></textarea>
+
+    <label for="f-eval">評価</label>
+    <textarea id="f-eval" placeholder="例：ASLR低下"></textarea>
+
+    <label for="f-int">介入</label>
+    <textarea id="f-int" placeholder="例：インディバ：CAPとRESを大腿四頭筋へ実施"></textarea>
+
+    <label for="f-after">介入後</label>
+    <textarea id="f-after" placeholder="例：疼痛低下したがASLR変わらず"></textarea>
+
+    <label for="f-note">備考</label>
+    <textarea id="f-note" placeholder="例：今後股関節に対して柔軟性獲得を"></textarea>
+
+    <div class="row">
+      <button class="primary" id="save-btn">保存する</button>
+      <button class="ghost" id="clear-btn">クリア</button>
+    </div>
+  </div>
+
+  <details class="card" style="padding:12px 16px;">
+    <summary style="font-size:12px; font-weight:600; color:var(--sub); letter-spacing:0.03em; cursor:pointer;">データ管理（バックアップ・復元）</summary>
+    <p style="font-size:11px; color:var(--sub); margin:10px 0;">アプリの更新をお願いする前に「バックアップ」でデータを保存し、新しいバージョンを受け取ったら「このテキストを復元」に貼り付けてください。</p>
+    <div class="row" style="margin-top:0;">
+      <button class="ghost" id="backup-copy-btn" style="flex:1; font-size:12px; padding:6px 10px;">コピーする</button>
+      <button class="ghost" id="backup-download-btn" style="flex:1; font-size:12px; padding:6px 10px;">ファイルで保存</button>
+    </div>
+    <label for="backup-text" style="margin-top:10px; font-size:11px;">バックアップ内容 / 復元用テキスト</label>
+    <textarea id="backup-text" style="min-height:60px; font-size:10px; font-family:monospace;" placeholder="ここにバックアップ内容が表示されます。復元する場合はここに貼り付けてください。"></textarea>
+    <div class="row">
+      <button class="ghost" id="restore-btn" style="flex:1; font-size:12px; padding:6px 10px;">このテキストを復元</button>
+      <label class="ghost" style="flex:1; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:9px; font-size:12px; padding:6px 10px; cursor:pointer;">
+        ファイルから復元
+        <input type="file" id="restore-file" accept="application/json,.json" style="display:none;">
+      </label>
+    </div>
+  </details>
+
+  <div class="card">
+    <h2>日報</h2>
+    <div class="row" style="margin-top:0; margin-bottom:10px;">
+      <input type="date" id="report-date" style="flex:1;">
+      <button class="ghost" id="report-open-btn" style="white-space:nowrap;">別タブで開く</button>
+    </div>
+    <div id="report-output"></div>
+  </div>
+
+  <div class="card">
+    <h2>記録一覧</h2>
+    <input class="filter-input" id="filter" placeholder="名前で絞り込み">
+    <div id="entries"></div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "shisetsu_kiroku_v1";
+const API_URL = "https://script.google.com/macros/s/AKfycbwaU-7pdTe7hwL9wem-DX7dDjg5Rvwnpbhdd9DRjRyL3C1bb3V8U23WoKBf5LNdtWuz/exec";
+
+const els = {
+  name: document.getElementById('f-name'),
+  date: document.getElementById('f-date'),
+  time: document.getElementById('f-time'),
+  subj: document.getElementById('f-subj'),
+  ev: document.getElementById('f-eval'),
+  int: document.getElementById('f-int'),
+  after: document.getElementById('f-after'),
+  note: document.getElementById('f-note'),
+  nameList: document.getElementById('name-list'),
+  prefillNote: document.getElementById('prefill-note'),
+  entries: document.getElementById('entries'),
+  filter: document.getElementById('filter'),
+  toast: document.getElementById('toast'),
+  reportDate: document.getElementById('report-date'),
+  reportOutput: document.getElementById('report-output'),
+  reportOpenBtn: document.getElementById('report-open-btn'),
+  backupText: document.getElementById('backup-text'),
+  backupCopyBtn: document.getElementById('backup-copy-btn'),
+  backupDownloadBtn: document.getElementById('backup-download-btn'),
+  restoreBtn: document.getElementById('restore-btn'),
+  restoreFile: document.getElementById('restore-file'),
+  editBanner: document.getElementById('edit-banner'),
+  editBannerText: document.getElementById('edit-banner-text'),
+  editCancelBtn: document.getElementById('edit-cancel-btn'),
+  saveBtn: document.getElementById('save-btn'),
+};
+
+let editing = null; // { name, idx } の形で編集中の記録の元の場所を保持
+
+function pad2(n){ return String(n).padStart(2, '0'); }
+
+function todayStr(){
+  const d = new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+}
+
+function nowTimeStr(){
+  const d = new Date();
+  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+function dateStrOf(ts){
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+}
+
+let data = {}; // { patientName: [ {date, subj, ev, int, after, note}, ... ] } newest first
+
+function showToast(msg){
+  els.toast.textContent = msg;
+  els.toast.classList.add('show');
+  setTimeout(()=> els.toast.classList.remove('show'), 1500);
+}
+
+async function loadData(){
+  try{
+    const res = await fetch(`${API_URL}?action=get&key=${encodeURIComponent(STORAGE_KEY)}`);
+    const json = await res.json();
+    data = json && json.value ? JSON.parse(json.value) : {};
+  }catch(e){
+    data = {};
+    showToast('データの取得に失敗しました（通信環境をご確認ください）');
+  }
+  refreshNameList();
+  renderEntries();
+}
+
+function initDefaults(){
+  els.date.value = todayStr();
+  els.time.value = nowTimeStr();
+  els.reportDate.value = todayStr();
+}
+
+async function persist(){
+  try{
+    await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // プリフライトを避けるため text/plain にする
+      body: JSON.stringify({ key: STORAGE_KEY, value: data })
+    });
+  }catch(e){
+    showToast('保存に失敗しました（通信環境をご確認ください）');
+  }
+}
+
+function refreshNameList(){
+  els.nameList.innerHTML = Object.keys(data).map(n => `<option value="${escapeHtml(n)}">`).join('');
+}
+
+function escapeHtml(s){
+  return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function fmtDate(d){
+  const dt = new Date(d);
+  return `${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+}
+
+els.name.addEventListener('change', () => {
+  const name = els.name.value.trim();
+  if(name && data[name] && data[name].length){
+    const last = data[name][0];
+    els.subj.value = last.subj || '';
+    els.ev.value = last.ev || '';
+    els.int.value = last.int || '';
+    els.after.value = last.after || '';
+    els.note.value = last.note || '';
+    els.prefillNote.style.display = 'block';
+    els.prefillNote.textContent = `前回（${fmtDate(last.date)}）の内容を読み込みました。必要な部分だけ書き換えてください。`;
+  } else {
+    els.prefillNote.style.display = 'none';
+  }
+});
+
+function clearForm(keepName){
+  if(!keepName) els.name.value = '';
+  els.subj.value = '';
+  els.ev.value = '';
+  els.int.value = '';
+  els.after.value = '';
+  els.note.value = '';
+  els.prefillNote.style.display = 'none';
+  els.date.value = todayStr();
+  els.time.value = nowTimeStr();
+  exitEditMode();
+}
+
+function enterEditMode(name, idx){
+  const e = data[name][idx];
+  if(!e) return;
+  editing = { name, idx };
+  els.name.value = name;
+  els.date.value = dateStrOf(e.date);
+  const d = new Date(e.date);
+  els.time.value = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  els.subj.value = e.subj || '';
+  els.ev.value = e.ev || '';
+  els.int.value = e.int || '';
+  els.after.value = e.after || '';
+  els.note.value = e.note || '';
+  els.prefillNote.style.display = 'none';
+  els.editBanner.style.display = 'flex';
+  els.editBannerText.textContent = `編集中：${name}（${fmtDate(e.date)}）`;
+  els.saveBtn.textContent = '更新する';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function exitEditMode(){
+  editing = null;
+  els.editBanner.style.display = 'none';
+  els.saveBtn.textContent = '保存する';
+}
+
+els.editCancelBtn.addEventListener('click', () => clearForm(false));
+
+document.getElementById('clear-btn').addEventListener('click', () => clearForm(false));
+
+document.getElementById('save-btn').addEventListener('click', async () => {
+  const name = els.name.value.trim();
+  if(!name){
+    showToast('名前を入力してください');
+    return;
+  }
+  const dateStr = els.date.value || todayStr();
+  const timeStr = els.time.value || nowTimeStr();
+  const ts = new Date(`${dateStr}T${timeStr}`).getTime();
+  const entry = {
+    date: isNaN(ts) ? Date.now() : ts,
+    subj: els.subj.value.trim(),
+    ev: els.ev.value.trim(),
+    int: els.int.value.trim(),
+    after: els.after.value.trim(),
+    note: els.note.value.trim(),
+  };
+
+  if(editing){
+    // 編集中の記録を元の場所から取り除く（名前を変更した場合も考慮）
+    const orig = data[editing.name];
+    if(orig && orig[editing.idx]){
+      orig.splice(editing.idx, 1);
+      if(orig.length === 0) delete data[editing.name];
+    }
+  }
+
+  if(!data[name]) data[name] = [];
+  data[name].push(entry);
+  data[name].sort((a, b) => b.date - a.date); // 新しい記録日時が先頭になるよう並べ替え
+  await persist();
+  refreshNameList();
+  renderEntries();
+  renderReport();
+  showToast(editing ? '更新しました' : '保存しました');
+  clearForm(true);
+});
+
+els.reportDate.addEventListener('change', renderReport);
+
+function getReportRows(target){
+  const rows = [];
+  Object.keys(data).forEach(name => {
+    data[name].forEach((e, idx) => {
+      if(dateStrOf(e.date) === target){
+        const prev = data[name][idx + 1]; // 一つ前の記録（同じ人）
+        rows.push({ name, ...e, prev });
+      }
+    });
+  });
+  rows.sort((a, b) => a.date - b.date);
+  return rows;
+}
+
+function reportCell(current, previous){
+  const cur = escapeHtml(current);
+  if(previous !== undefined && previous !== current && previous.trim() !== ''){
+    return `${cur}<span class="prev-val">前回：${escapeHtml(previous)}</span>`;
+  }
+  return cur;
+}
+
+function buildReportTableHtml(rows){
+  let html = '<table class="report-table"><colgroup>'
+    + '<col class="col-name"><col class="col-subj"><col class="col-eval">'
+    + '<col class="col-int"><col class="col-after"><col class="col-note">'
+    + '</colgroup><thead><tr>'
+    + '<th>名前</th><th>主訴</th><th>評価</th><th>介入</th><th>介入後</th><th>備考</th>'
+    + '</tr></thead><tbody>';
+  rows.forEach(r => {
+    const p = r.prev;
+    html += `<tr>
+      <td>${escapeHtml(r.name)}</td>
+      <td>${reportCell(r.subj, p && p.subj)}</td>
+      <td>${reportCell(r.ev, p && p.ev)}</td>
+      <td>${reportCell(r.int, p && p.int)}</td>
+      <td>${reportCell(r.after, p && p.after)}</td>
+      <td>${reportCell(r.note, p && p.note)}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  return html;
+}
+
+function renderReport(){
+  const target = els.reportDate.value;
+  if(!target){
+    els.reportOutput.innerHTML = '';
+    return;
+  }
+  const rows = getReportRows(target);
+  if(rows.length === 0){
+    els.reportOutput.innerHTML = '<div class="empty">この日の記録はありません</div>';
+    return;
+  }
+  els.reportOutput.innerHTML = `<div class="report-wrapper">${buildReportTableHtml(rows)}</div>`;
+}
+
+els.reportOpenBtn.addEventListener('click', () => {
+  const target = els.reportDate.value;
+  if(!target){
+    showToast('日付を選んでください');
+    return;
+  }
+  const rows = getReportRows(target);
+  if(rows.length === 0){
+    showToast('この日の記録はありません');
+    return;
+  }
+  const dt = new Date(target);
+  const titleStr = `${dt.getFullYear()}年${dt.getMonth()+1}月${dt.getDate()}日の日報`;
+  const page = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${titleStr}</title>
+<style>
+  :root{
+    --ink:#1f2b28;
+    --sub:#5b6b66;
+    --line:#d8e2df;
+    --bg:#ffffff;
+    --accent:#0f6e56;
+    --accent-soft:#e1f5ee;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    padding:14px 10px 24px;
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+  }
+  h1{
+    font-size:16px;
+    font-weight:600;
+    margin:0 0 12px;
+    text-align:center;
+  }
+  .report-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12px;
+    table-layout:fixed;
+  }
+  .report-table col.col-name{width:9%;}
+  .report-table col.col-subj{width:18%;}
+  .report-table col.col-eval{width:15%;}
+  .report-table col.col-int{width:22%;}
+  .report-table col.col-after{width:22%;}
+  .report-table col.col-note{width:14%;}
+  .report-table th, .report-table td{
+    border:1px solid var(--line);
+    padding:6px 4px;
+    text-align:center;
+    vertical-align:top;
+    word-break:break-word;
+    white-space:pre-wrap;
+  }
+  .report-table th{
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-weight:600;
+  }
+  .prev-val{
+    display:block;
+    font-size:9px;
+    color:var(--sub);
+    margin-top:2px;
+  }
+</style>
+</head>
+<body>
+<h1>${titleStr}</h1>
+${buildReportTableHtml(rows)}
+</body>
+</html>`;
+  const w = window.open('', '_blank');
+  if(w){
+    w.document.open();
+    w.document.write(page);
+    w.document.close();
+  } else {
+    showToast('新しいタブを開けませんでした');
+  }
+});
+
+document.getElementById('filter').addEventListener('input', renderEntries);
+
+function renderEntries(){
+  const filterVal = els.filter.value.trim();
+  const names = Object.keys(data)
+    .filter(n => !filterVal || n.includes(filterVal))
+    .sort((a,b) => {
+      const da = data[a][0] ? data[a][0].date : 0;
+      const db = data[b][0] ? data[b][0].date : 0;
+      return db - da;
+    });
+
+  if(names.length === 0){
+    els.entries.innerHTML = '<div class="empty">記録がありません</div>';
+    return;
+  }
+
+  function cell(current, previous){
+    const cur = escapeHtml(current);
+    if(previous !== undefined && previous !== current && previous.trim() !== ''){
+      return `${cur}<span class="prev-val">前回：${escapeHtml(previous)}</span>`;
+    }
+    return cur;
+  }
+
+  let html = '';
+  names.forEach(name => {
+    data[name].forEach((e, idx) => {
+      const prev = data[name][idx + 1]; // 一つ前の記録（同じ人）
+      html += `
+      <div class="entry">
+        <div class="entry-head">
+          <span class="entry-name">${escapeHtml(name)}</span>
+          <span class="entry-date">${fmtDate(e.date)}</span>
+        </div>
+        <table>
+          <tr><td class="label">主訴</td><td>${cell(e.subj, prev && prev.subj)}</td></tr>
+          <tr><td class="label">評価</td><td>${cell(e.ev, prev && prev.ev)}</td></tr>
+          <tr><td class="label">介入</td><td>${cell(e.int, prev && prev.int)}</td></tr>
+          <tr><td class="label">介入後</td><td>${cell(e.after, prev && prev.after)}</td></tr>
+          <tr><td class="label">備考</td><td>${cell(e.note, prev && prev.note)}</td></tr>
+        </table>
+        <div class="entry-actions">
+          <button data-name="${escapeHtml(name)}" data-idx="${idx}" class="edit-btn">編集</button>
+          <button data-name="${escapeHtml(name)}" data-idx="${idx}" class="del-btn">削除</button>
+        </div>
+      </div>`;
+    });
+  });
+  els.entries.innerHTML = html;
+
+  document.querySelectorAll('.edit-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const name = btn.getAttribute('data-name');
+      const idx = parseInt(btn.getAttribute('data-idx'), 10);
+      enterEditMode(name, idx);
+    });
+  });
+
+  document.querySelectorAll('.del-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const name = btn.getAttribute('data-name');
+      const idx = parseInt(btn.getAttribute('data-idx'), 10);
+      data[name].splice(idx, 1);
+      if(data[name].length === 0) delete data[name];
+      if(editing && editing.name === name) clearForm(false); // 編集中の記録に影響する削除なら編集状態を解除
+      await persist();
+      refreshNameList();
+      renderEntries();
+      renderReport();
+      showToast('削除しました');
+    });
+  });
+}
+
+function buildBackupJson(){
+  return JSON.stringify(data, null, 2);
+}
+
+els.backupCopyBtn.addEventListener('click', async () => {
+  const json = buildBackupJson();
+  els.backupText.value = json;
+  try{
+    await navigator.clipboard.writeText(json);
+    showToast('コピーしました');
+  }catch(e){
+    showToast('下の欄に表示しました。手動でコピーしてください');
+  }
+});
+
+els.backupDownloadBtn.addEventListener('click', () => {
+  const json = buildBackupJson();
+  els.backupText.value = json;
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date();
+  a.href = url;
+  a.download = `施術記録_バックアップ_${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('ファイルを保存しました');
+});
+
+async function restoreFromJson(json){
+  let parsed;
+  try{
+    parsed = JSON.parse(json);
+  }catch(e){
+    showToast('復元用テキストの形式が正しくありません');
+    return;
+  }
+  if(typeof parsed !== 'object' || parsed === null){
+    showToast('復元用テキストの形式が正しくありません');
+    return;
+  }
+  data = parsed;
+  await persist();
+  refreshNameList();
+  renderEntries();
+  renderReport();
+  showToast('復元しました');
+}
+
+els.restoreBtn.addEventListener('click', () => {
+  const json = els.backupText.value.trim();
+  if(!json){
+    showToast('復元するテキストを貼り付けてください');
+    return;
+  }
+  restoreFromJson(json);
+});
+
+els.restoreFile.addEventListener('change', (ev) => {
+  const file = ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    els.backupText.value = reader.result;
+    restoreFromJson(reader.result);
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+});
+
+initDefaults();
+loadData().then(renderReport);
+</script>
+</body>
+</html>
